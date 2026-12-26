@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.ButtonBlock
 import net.minecraft.world.level.block.DoorBlock
 import net.minecraft.world.level.block.DropExperienceBlock
+import net.minecraft.world.level.block.DropExperienceEntityBlock
 import net.minecraft.world.level.block.FenceGateBlock
 import net.minecraft.world.level.block.FireBlock
 import net.minecraft.world.level.block.SignBlock
@@ -259,8 +260,13 @@ class Blocks : Extractor.Extractor {
                 blockJson.add("flammable", flammableJson)
             }
 
-            if (block is DropExperienceBlock) {
-                val xpRangeField = DropExperienceBlock::class.java.getDeclaredField("xpRange")
+            val experienceClass = when (block) {
+                is DropExperienceBlock -> DropExperienceBlock::class.java
+                is DropExperienceEntityBlock -> DropExperienceEntityBlock::class.java
+                else -> null
+            }
+            if (experienceClass != null) {
+                val xpRangeField = experienceClass.getDeclaredField("xpRange")
                 xpRangeField.isAccessible = true
                 val xpRange = xpRangeField.get(block) as net.minecraft.util.valueproviders.IntProvider
                 val min = xpRange.minInclusive()
